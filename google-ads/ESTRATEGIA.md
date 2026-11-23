@@ -25,6 +25,7 @@ estratégia é decisão do Daniel: registrar aqui com data. Cada alteração nas
 | Grupo de busca | Dono | A outra conta |
 |---|---|---|
 | Preço, promoção, "barato", "popular", "R$ 250", "custo benefício", "óculos de grau preço" | **4 Olhos** | Armazém negativa (exceto "ótica popular", que já tem regra própria lá; decidir caso a caso) |
+| Promoção agressiva com prazo (Black Friday, "toda a loja a R$ 99", desconto grande em produto premium) — decisão do Daniel, 23/11/2026 | **Armazém** | 4 Olhos não trabalha elasticidade de preço em promoção; é outro perfil de compra. Preço do dia a dia segue da 4 Olhos |
 | Florianópolis Centro / ilha ("ótica centro florianópolis", "ótica Florianópolis") | **4 Olhos** (loja do Centro) | Armazém não anuncia na ilha |
 | Multifocal "a partir de R$ 499" (preço) | **4 Olhos** | Armazém negativa "multifocal preço/barato" |
 | ZEISS, Varilux e marca premium de lente; multifocal sem preço | **Armazém** | 4 Olhos negativa "zeiss" e "varilux" nas campanhas de busca |
