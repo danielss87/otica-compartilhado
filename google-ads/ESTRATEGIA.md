@@ -100,3 +100,29 @@ Nenhuma conta tem verba fixa: começa baixo e sobe só onde o custo por venda pa
   `cd ~/Desktop/ariel/backend && venv/bin/python scripts/google_ads_volumes.py "semente" ... --regiao grande-floripa`.
 - **Orgânico**: Search Console e GA4 de cada site (`google_dados_cli.py` nos dois repos) antes de pagar por uma busca em
   que o site já está no topo.
+
+## 6. Teto de escala: quanto ainda dá para comprar (Armazém, 26/11/2026)
+
+Medido pela **parcela de impressões** (das buscas em que o anúncio podia aparecer, em quantas apareceu), 12–25/11, sem a
+Otovida (consulta é outro mercado):
+
+| Campanha | Parcela | Perdida por orçamento | Perdida por classificação (lance/qualidade) |
+|---|---|---|---|
+| Ótica no bairro | 44,6% | 29,4% | 26,1% |
+| Vizinhos da loja | 74,5% | 10,0% | 15,4% |
+| Leitura pronta | 68,2% | 9,0% | 22,9% |
+| Urgência 24h | 14,0% | 36,5% | 49,5% |
+
+- Média ponderada da conta: **30%**, mas a Urgência puxa para baixo com ~6 mil impressões elegíveis que são quase todas
+  busca fora do tema (marca, "aberta agora"): **não é escala de verdade**.
+- **Núcleo que converte (Bairro + Vizinhos + Leitura): 51%.** Teto prático ~85–90% → **~1,7–1,8x o volume atual**:
+  de ~345 cliques/~44 conversões/~R$ 710 por mês para ~600 cliques/~75 conversões/**R$ 1.400–1.600 por mês**.
+- O gasto cresce mais que o volume: a parte perdida **por orçamento** sai pelo mesmo CPC (subir verba); a parte perdida
+  **por classificação** exige lance maior (clique marginal mais caro). Começar pela verba do Bairro (+20%/semana, regra da
+  seção 2). Dias sem saldo (17–18/11, 26/11) inflam a perda "por orçamento": recarregar antes de medir.
+- **Consequência estratégica:** a busca "ótica + bairro" na região é pequena. Depois de ~1,8x, crescer exige **tema novo**
+  (ZEISS/multifocal, seção 4; balgriff; óculos sem grau; conserto como porta de entrada), não lance maior nas mesmas
+  buscas. Vizinhos e Leitura já estão perto do teto.
+- Refazer esta conta a cada mês (GAQL `metrics.search_impression_share`, `search_budget_lost_impression_share`,
+  `search_rank_lost_impression_share` por campanha, ponderando pelas impressões elegíveis = impressões ÷ parcela).
+  A 4 Olhos deve fazer a mesma leitura antes de subir verba na campanha do Centro.
