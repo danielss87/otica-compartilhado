@@ -36,8 +36,9 @@ pesquisa é negativado **sem pedir OK** ao Daniel: simular, aplicar, avisar depo
   ótica (popular, especialista, barata, perto, aberta, 24h, express) ou é lugar onde a empresa anuncia. Nome de pessoa,
   cidade de fora, marca ou substantivo qualquer = loja concorrente.
 - **Cada empresa tira o próprio nome**: o campo `dono` marca a marca de uma das duas ("4 olhos" só é negativado no
-  Ariel; "armazém dos óculos" só na 4 Olhos). Desde 30/11/2026 a 4 Olhos **não** negativa o Armazém (campo
-  `nao_negativar: ["4olhos"]` nesses termos; liberdade criativa do Maikon); o Ariel segue negativando "4 olhos".
+  Ariel; "armazém dos óculos" só na 4 Olhos). As duas se negativam de propósito: não faz sentido comprar o nome de
+  concorrente, nem o da irmã (reconfirmado pelo Daniel em 30/11/2026). O campo opcional `nao_negativar` exclui um termo
+  para uma empresa, se um dia for pedido.
 - **Fora desta lista**: marcas de armação/lente e termos genéricos (conserto, vagas, grátis). O que o Ariel não vende
   pode ser o que a 4 Olhos vende; isso fica na conta de cada uma.
 - **`nao_negativar`**: casos já decididos pelo Daniel em que o nome parece concorrente mas não se negativa na lista da
