@@ -4,6 +4,13 @@ Combinada com o Daniel em 11/11/2026. Ler no passo 0 de qualquer sessão de Goog
 estratégia é decisão do Daniel: registrar aqui com data. Cada alteração nas contas continua seguindo o fluxo da skill
 (propor → simular → OK do Daniel), exceto concorrente (autorização permanente, ver `README.md`).
 
+> **30/11/2026 — divisão suspensa do lado da 4 Olhos.** O Daniel deu liberdade criativa total ao Maikon no Google Ads da
+> 4 Olhos ("deixar rolar" para ver o que faz sentido cada empresa anunciar): a 4 Olhos pode anunciar em qualquer busca
+> desta tabela (inclusive ZEISS/Varilux, urgência, leitura, São José e a própria marca), sem teto de 40% do ticket e sem
+> OK do Daniel por alteração. Tirou das campanhas as negativas da divisão e "armazém dos óculos" da lista da conta. O lado
+> do Armazém continua como está. Risco conhecido: as duas podem disputar o mesmo leilão; vale comparar o CPC das duas
+> contas de tempos em tempos. Regra na 4 Olhos: `google-ads-liberdade-criativa`. Esta tabela fica como histórico/contexto.
+
 ## Por que uma estratégia só
 
 - **Mesmo shopping, mesmo leilão.** A loja principal da 4 Olhos (Camelão, loja 185) e o Armazém (Camelão, loja 91) ficam

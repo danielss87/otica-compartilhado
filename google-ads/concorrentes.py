@@ -56,8 +56,9 @@ def bloqueia(neg, corresp, termo):
 
 
 def da_empresa(dados, empresa):
-    """Concorrentes que valem para a empresa (tira o próprio nome dela)."""
-    return [c for c in dados["concorrentes"] if c.get("dono") != empresa]
+    """Concorrentes que valem para a empresa (tira o próprio nome dela e o que ela decidiu não negativar)."""
+    return [c for c in dados["concorrentes"]
+            if c.get("dono") != empresa and empresa not in c.get("nao_negativar", [])]
 
 
 def ler_termos_cli(texto):
