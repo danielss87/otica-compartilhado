@@ -191,10 +191,11 @@ function corDoCta(menu, coresPagina) {
   if (menu.cta_cor === "destaque" && coresPagina?.destaque) return coresPagina.destaque;
   return menu.cta_destino === "whatsapp" ? "#25D366" : "#111827";
 }
-function MenuTopo({ logo, menu, whatsapp, mensagemWhatsApp, coresPagina, onIrParaContato, refMenu, porContainer }) {
+function MenuTopo({ logo, menu, whatsapp, mensagemWhatsApp, coresPagina, onIrParaContato, refMenu, porContainer, ctaTextoPagina }) {
   const vaiProContato = menu.cta_destino === "contato";
   const ctaUrl = vaiProContato ? "#contato" : menu.cta_destino === "whatsapp" && whatsapp?.numero ? linkWhatsApp(whatsapp.numero, mensagemWhatsApp) : menu.cta_url;
-  const cta = menu.cta_texto && ctaUrl;
+  const ctaTexto = typeof ctaTextoPagina === "string" && ctaTextoPagina.trim() || menu.cta_texto;
+  const cta = ctaTexto && ctaUrl;
   const ehWhatsapp = menu.cta_destino === "whatsapp";
   return /* @__PURE__ */ jsxs(
     "div",
@@ -219,7 +220,7 @@ function MenuTopo({ logo, menu, whatsapp, mensagemWhatsApp, coresPagina, onIrPar
               children: [
                 menu.cta_tilt && /* @__PURE__ */ jsx("style", { children: ESTILO_TILT }),
                 ehWhatsapp && /* @__PURE__ */ jsx(IconeWhatsApp, { className: "w-5 h-5" }),
-                menu.cta_texto
+                ctaTexto
               ]
             }
           )
@@ -228,7 +229,7 @@ function MenuTopo({ logo, menu, whatsapp, mensagemWhatsApp, coresPagina, onIrPar
     }
   );
 }
-function MolduraLandingPage({ configuracoes, preview = false, secaoContato = null, coresPagina = null, mensagemPagina = "", porContainer = false, children }) {
+function MolduraLandingPage({ configuracoes, preview = false, secaoContato = null, coresPagina = null, mensagemPagina = "", porContainer = false, ctaTextoPagina = "", children }) {
   useFonteDaMarca(configuracoes?.marca?.fonte);
   const raiz = useRef(null);
   const refMenu = useRef(null);
@@ -249,6 +250,7 @@ function MolduraLandingPage({ configuracoes, preview = false, secaoContato = nul
         coresPagina,
         refMenu,
         porContainer,
+        ctaTextoPagina,
         onIrParaContato: () => rolarSuaveAte(
           raiz.current?.querySelector(`[data-secao="${secaoContato}"]`) || raiz.current?.querySelector("form"),
           { folga: 16 + (menu.fixo ? refMenu.current?.offsetHeight || 0 : 0) }
@@ -495,6 +497,46 @@ function FotoAutor({ avaliacao, size = 40 }) {
 
 // js/landing-pages/src/templateLeader.jsx
 import { Fragment, jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+var LEADER_IDIOMAS = [["pt", "Portugu\xEAs"], ["en", "Ingl\xEAs"], ["es", "Espanhol"]];
+var LEADER_TEXTOS_FIXOS = {
+  pt: {
+    lang: "pt-BR",
+    estrelas: (n) => `${n} de 5 estrelas`,
+    anteriores: "Avalia\xE7\xF5es anteriores",
+    mais: "Mais avalia\xE7\xF5es",
+    grupo: (i) => `Ir para o grupo ${i}`,
+    total: "avalia\xE7\xF5es no Google",
+    ler: "Ler no Google",
+    todas: "Ver todas as avalia\xE7\xF5es no Google",
+    mapa: "Mapa",
+    cliente: "Cliente"
+  },
+  en: {
+    lang: "en",
+    estrelas: (n) => `${n} out of 5 stars`,
+    anteriores: "Previous reviews",
+    mais: "More reviews",
+    grupo: (i) => `Go to group ${i}`,
+    total: "reviews on Google",
+    ler: "Read on Google",
+    todas: "See all reviews on Google",
+    mapa: "Map",
+    cliente: "Customer"
+  },
+  es: {
+    lang: "es",
+    estrelas: (n) => `${n} de 5 estrellas`,
+    anteriores: "Rese\xF1as anteriores",
+    mais: "M\xE1s rese\xF1as",
+    grupo: (i) => `Ir al grupo ${i}`,
+    total: "rese\xF1as en Google",
+    ler: "Leer en Google",
+    todas: "Ver todas las rese\xF1as en Google",
+    mapa: "Mapa",
+    cliente: "Cliente"
+  }
+};
+var textosFixosLeader = (idioma) => LEADER_TEXTOS_FIXOS[idioma] || LEADER_TEXTOS_FIXOS.pt;
 var LEADER_COR_ESCURA = "#020B26";
 var LEADER_COR_DESTAQUE = "#00B6D5";
 var LEADER_DEGRADE_PADRAO = 50;
@@ -882,10 +924,10 @@ function IconeItem({ item, Padrao, size }) {
   if (item?.icone_url) return /* @__PURE__ */ jsx3("img", { src: item.icone_url, alt: "" });
   return Padrao ? /* @__PURE__ */ jsx3(Padrao, { size, strokeWidth: 1.75 }) : null;
 }
-function Estrelas({ nota = 5, size = 18 }) {
-  return /* @__PURE__ */ jsx3("div", { className: "olp-ld-estrelas", "aria-label": `${nota} de 5 estrelas`, children: Array.from({ length: 5 }).map((_, j) => /* @__PURE__ */ jsx3(Star, { size, fill: j < Math.round(nota) ? "currentColor" : "none" }, j)) });
+function Estrelas({ nota = 5, size = 18, fixos = textosFixosLeader("pt") }) {
+  return /* @__PURE__ */ jsx3("div", { className: "olp-ld-estrelas", "aria-label": fixos.estrelas(nota), children: Array.from({ length: 5 }).map((_, j) => /* @__PURE__ */ jsx3(Star, { size, fill: j < Math.round(nota) ? "currentColor" : "none" }, j)) });
 }
-function Carrossel({ children }) {
+function Carrossel({ children, fixos = textosFixosLeader("pt") }) {
   const trilho = useRef2(null);
   const [estado, setEstado] = useState2({ pagina: 0, paginas: 1 });
   function geometria(t) {
@@ -923,26 +965,27 @@ function Carrossel({ children }) {
   return /* @__PURE__ */ jsxs3("div", { className: "olp-ld-carrossel", children: [
     /* @__PURE__ */ jsx3("div", { ref: trilho, className: "olp-ld-trilho", onScroll: medir, children }),
     paginas > 1 && /* @__PURE__ */ jsxs3("div", { className: "olp-ld-carrossel-nav", children: [
-      /* @__PURE__ */ jsx3("button", { type: "button", className: "olp-ld-seta", onClick: () => irPara(pagina - 1), disabled: pagina === 0, "aria-label": "Avalia\xE7\xF5es anteriores", children: /* @__PURE__ */ jsx3(ChevronLeft, { size: 22 }) }),
-      /* @__PURE__ */ jsx3("div", { className: "olp-ld-pontos", children: Array.from({ length: paginas }).map((_, i) => /* @__PURE__ */ jsx3("button", { type: "button", onClick: () => irPara(i), "aria-label": `Ir para o grupo ${i + 1}`, "aria-current": i === pagina }, i)) }),
-      /* @__PURE__ */ jsx3("button", { type: "button", className: "olp-ld-seta", onClick: () => irPara(pagina + 1), disabled: pagina === paginas - 1, "aria-label": "Mais avalia\xE7\xF5es", children: /* @__PURE__ */ jsx3(ChevronRight, { size: 22 }) })
+      /* @__PURE__ */ jsx3("button", { type: "button", className: "olp-ld-seta", onClick: () => irPara(pagina - 1), disabled: pagina === 0, "aria-label": fixos.anteriores, children: /* @__PURE__ */ jsx3(ChevronLeft, { size: 22 }) }),
+      /* @__PURE__ */ jsx3("div", { className: "olp-ld-pontos", children: Array.from({ length: paginas }).map((_, i) => /* @__PURE__ */ jsx3("button", { type: "button", onClick: () => irPara(i), "aria-label": fixos.grupo(i + 1), "aria-current": i === pagina }, i)) }),
+      /* @__PURE__ */ jsx3("button", { type: "button", className: "olp-ld-seta", onClick: () => irPara(pagina + 1), disabled: pagina === paginas - 1, "aria-label": fixos.mais, children: /* @__PURE__ */ jsx3(ChevronRight, { size: 22 }) })
     ] })
   ] });
 }
-function AvaliacoesGoogleLeader({ google }) {
+function AvaliacoesGoogleLeader({ google, fixos = textosFixosLeader("pt") }) {
   const itens = google.avaliacoes;
   const Resumo = google.url ? "a" : "div";
   return /* @__PURE__ */ jsxs3(Fragment, { children: [
     google.nota > 0 && /* @__PURE__ */ jsxs3(Resumo, { ...google.url ? { href: google.url, target: "_blank", rel: "noopener noreferrer" } : {}, className: "olp-ld-google-resumo", children: [
       /* @__PURE__ */ jsx3(LogoGoogle, { size: 24 }),
       /* @__PURE__ */ jsx3("strong", { children: formatarNota(google.nota) }),
-      /* @__PURE__ */ jsx3(Estrelas, { nota: google.nota }),
+      /* @__PURE__ */ jsx3(Estrelas, { nota: google.nota, fixos }),
       google.total > 0 && /* @__PURE__ */ jsxs3("span", { children: [
-        google.total.toLocaleString("pt-BR"),
-        " avalia\xE7\xF5es no Google"
+        google.total.toLocaleString(fixos.lang),
+        " ",
+        fixos.total
       ] })
     ] }),
-    /* @__PURE__ */ jsx3(Carrossel, { children: itens.map((a, i) => /* @__PURE__ */ jsxs3("div", { className: "olp-ld-depo", children: [
+    /* @__PURE__ */ jsx3(Carrossel, { fixos, children: itens.map((a, i) => /* @__PURE__ */ jsxs3("div", { className: "olp-ld-depo", children: [
       /* @__PURE__ */ jsxs3("div", { className: "olp-ld-depo-autor", children: [
         /* @__PURE__ */ jsx3(FotoAutor, { avaliacao: a, size: 44 }),
         /* @__PURE__ */ jsxs3("div", { children: [
@@ -951,20 +994,20 @@ function AvaliacoesGoogleLeader({ google }) {
         ] }),
         /* @__PURE__ */ jsx3(LogoGoogle, { size: 20 })
       ] }),
-      /* @__PURE__ */ jsx3(Estrelas, { nota: a.nota }),
+      /* @__PURE__ */ jsx3(Estrelas, { nota: a.nota, fixos }),
       /* @__PURE__ */ jsx3("p", { className: "olp-ld-depo-texto", children: a.texto }),
-      a.url && /* @__PURE__ */ jsx3("a", { href: a.url, target: "_blank", rel: "noopener noreferrer", className: "olp-ld-depo-link", children: "Ler no Google" })
+      a.url && /* @__PURE__ */ jsx3("a", { href: a.url, target: "_blank", rel: "noopener noreferrer", className: "olp-ld-depo-link", children: fixos.ler })
     ] }, i)) }),
-    google.url && /* @__PURE__ */ jsx3("div", { className: "olp-ld-google-todas", children: /* @__PURE__ */ jsx3("a", { href: google.url, target: "_blank", rel: "noopener noreferrer", className: "olp-ld-link", children: "Ver todas as avalia\xE7\xF5es no Google" }) })
+    google.url && /* @__PURE__ */ jsx3("div", { className: "olp-ld-google-todas", children: /* @__PURE__ */ jsx3("a", { href: google.url, target: "_blank", rel: "noopener noreferrer", className: "olp-ld-link", children: fixos.todas }) })
   ] });
 }
-function avaliacoesCopiadas(c, depoimentos) {
+function avaliacoesCopiadas(c, depoimentos, fixos = textosFixosLeader("pt")) {
   const numero = (v) => Number(String(v ?? "").replace(/[^\d,.]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", ".")) || 0;
   return {
     nota: numero(c.google_nota),
     total: Math.round(numero(c.google_total)),
     url: (c.google_url || "").trim() || null,
-    avaliacoes: depoimentos.map((d) => ({ autor: d.nome || "Cliente", foto_url: d.foto_url, nota: Number(d.nota) || 5, texto: d.texto, quando: "", url: null }))
+    avaliacoes: depoimentos.map((d) => ({ autor: d.nome || fixos.cliente, foto_url: d.foto_url, nota: Number(d.nota) || 5, texto: d.texto, quando: "", url: null }))
   };
 }
 var lista = (valor, padrao2) => Array.isArray(valor) && valor.length > 0 ? valor : padrao2;
@@ -972,6 +1015,7 @@ var temTexto = (v) => typeof v === "string" ? v.trim() !== "" : Boolean(v);
 function LeaderRender({ conteudo, conteudoOriginal, onLead, FormularioLead: FormularioLead2 }) {
   useFontesLeader();
   const c = conteudo || {};
+  const fixos = textosFixosLeader(c.idioma);
   const escura = hexParaRgb(c.cor_escura) ? c.cor_escura : LEADER_COR_ESCURA;
   const destaque = hexParaRgb(c.cor_destaque) ? c.cor_destaque : LEADER_COR_DESTAQUE;
   const degrade = Number.isFinite(Number(c.degrade_largura)) && c.degrade_largura !== "" && c.degrade_largura != null ? Number(c.degrade_largura) : LEADER_DEGRADE_PADRAO;
@@ -986,7 +1030,7 @@ function LeaderRender({ conteudo, conteudoOriginal, onLead, FormularioLead: Form
   const rodapeItens = lista(c.rodape_itens, LEADER_RODAPE_ITENS_PADRAO).filter(temTexto);
   const galeria = [c.galeria_1, c.galeria_2, c.galeria_3];
   const googleAoVivo = useAvaliacoesGoogle(c.prova_google === "sim");
-  const copiadas = (c.prova_google === "copiadas" || c.prova_google === "sim") && todosDepoimentos.length > 0 ? avaliacoesCopiadas(c, todosDepoimentos) : null;
+  const copiadas = (c.prova_google === "copiadas" || c.prova_google === "sim") && todosDepoimentos.length > 0 ? avaliacoesCopiadas(c, todosDepoimentos, fixos) : null;
   const destaqueTexto = misturar(destaque, escura, 0.18);
   const estiloRaiz = {
     "--ld-escura": escura,
@@ -1009,7 +1053,7 @@ function LeaderRender({ conteudo, conteudoOriginal, onLead, FormularioLead: Form
   const urlRotas = linkRotasMaps(local);
   const urlMapa = linkMapaEmbutido(local);
   const acaoPrincipal = /* @__PURE__ */ jsx3(BotaoAcao, { texto: textoBotao, wpp, irParaContato });
-  return /* @__PURE__ */ jsxs3("div", { lang: "pt-BR", className: "olp-ld", style: estiloRaiz, children: [
+  return /* @__PURE__ */ jsxs3("div", { lang: fixos.lang, className: "olp-ld", style: estiloRaiz, children: [
     /* @__PURE__ */ jsx3("style", { children: CSS }),
     /* @__PURE__ */ jsxs3(
       BannerDegrade,
@@ -1109,7 +1153,7 @@ function LeaderRender({ conteudo, conteudoOriginal, onLead, FormularioLead: Form
       /* @__PURE__ */ jsx3("p", { className: "olp-ld-selo", children: c.prova_selo }),
       /* @__PURE__ */ jsx3(Titulo, { className: "olp-ld-h2", texto: c.prova_titulo, destaque: c.prova_titulo_destaque }),
       /* @__PURE__ */ jsx3("p", { className: "olp-ld-corpo", style: { marginTop: 20, maxWidth: 680, marginLeft: "auto", marginRight: "auto" }, children: c.prova_texto }),
-      googleAoVivo ? /* @__PURE__ */ jsx3(AvaliacoesGoogleLeader, { google: googleAoVivo }) : copiadas ? /* @__PURE__ */ jsx3(AvaliacoesGoogleLeader, { google: copiadas }) : depoimentos.length > 0 && /* @__PURE__ */ jsx3("div", { className: "olp-ld-depos", "data-n": depoimentos.length, children: depoimentos.map((d, i) => /* @__PURE__ */ jsxs3("div", { className: "olp-ld-depo", children: [
+      googleAoVivo ? /* @__PURE__ */ jsx3(AvaliacoesGoogleLeader, { google: googleAoVivo, fixos }) : copiadas ? /* @__PURE__ */ jsx3(AvaliacoesGoogleLeader, { google: copiadas, fixos }) : depoimentos.length > 0 && /* @__PURE__ */ jsx3("div", { className: "olp-ld-depos", "data-n": depoimentos.length, children: depoimentos.map((d, i) => /* @__PURE__ */ jsxs3("div", { className: "olp-ld-depo", children: [
         /* @__PURE__ */ jsx3("div", { className: "olp-ld-estrelas", children: Array.from({ length: 5 }).map((_, j) => /* @__PURE__ */ jsx3(Star, { size: 18, fill: "currentColor" }, j)) }),
         /* @__PURE__ */ jsx3("p", { children: d.texto }),
         d.nome && /* @__PURE__ */ jsx3("strong", { children: d.nome })
@@ -1157,7 +1201,7 @@ function LeaderRender({ conteudo, conteudoOriginal, onLead, FormularioLead: Form
         "iframe",
         {
           src: urlMapa,
-          title: `Mapa: ${local.nome || local.endereco}`,
+          title: `${fixos.mapa}: ${local.nome || local.endereco}`,
           className: "olp-ld-mapa",
           loading: "lazy",
           referrerPolicy: "no-referrer-when-downgrade",
@@ -1379,6 +1423,15 @@ var LANDING_PAGE_TEMPLATES = {
       { chave: "whatsapp_numero", label: "WhatsApp dos bot\xF5es (com DDD)", tipo: "texto_curto", placeholder: "Ex: 11 99999-9999 \u2014 em branco, os bot\xF5es levam ao formul\xE1rio" },
       { chave: "whatsapp_mensagem", label: "Mensagem pr\xE9-preenchida do WhatsApp", tipo: "texto_curto", padrao: LEADER_TEXTOS.whatsapp_mensagem, placeholder: "Ex: Ol\xE1! Vim pela p\xE1gina e gostaria de mais informa\xE7\xF5es." },
       { chave: "botao_texto", label: "Texto dos bot\xF5es", tipo: "texto_curto", padrao: LEADER_TEXTOS.botao_texto, padrao: LEADER_TEXTOS.botao_texto },
+      {
+        chave: "idioma",
+        label: "Idioma da p\xE1gina",
+        tipo: "opcoes",
+        padrao: "pt",
+        opcoes: LEADER_IDIOMAS,
+        ajuda: "Traduz s\xF3 os textos fixos do modelo (avalia\xE7\xF5es do Google, setas, mapa). Os textos dos campos voc\xEA escreve no idioma escolhido."
+      },
+      { chave: "menu_cta_texto", label: "Bot\xE3o do menu do topo: texto s\xF3 nesta p\xE1gina", tipo: "texto_curto", placeholder: "Em branco = o texto das Configura\xE7\xF5es (ex: Contact us)" },
       { chave: "hero_imagem", label: "Topo: foto da loja (fica \xE0 direita, fundindo com a cor escura)", tipo: "imagem" },
       { chave: "hero_logo", label: "Topo: logo dentro do banner, acima da frase pequena (opcional, PNG com fundo transparente)", tipo: "imagem" },
       { chave: "hero_logo_cor", label: "Topo: cor do logo", tipo: "opcoes", padrao: "original", opcoes: [["original", "Cores originais"], ["branca", "Todo branco"]] },
@@ -2738,6 +2791,7 @@ function LandingPageEditor() {
               secaoContato: secaoContatoDaPagina(lp.template, conteudo),
               coresPagina: coresDaPagina(lp.template, conteudo),
               mensagemPagina: conteudo?.whatsapp_mensagem,
+              ctaTextoPagina: conteudo?.menu_cta_texto,
               porContainer: Boolean(template.responsivoPorContainer),
               children: /* @__PURE__ */ jsx7(template.Render, { conteudo })
             }
@@ -3664,6 +3718,7 @@ function LandingPageView({ inicial = false }) {
       secaoContato: secaoContatoDaPagina(lp.template, lp.conteudo),
       coresPagina: coresDaPagina(lp.template, lp.conteudo),
       mensagemPagina: lp.conteudo?.whatsapp_mensagem,
+      ctaTextoPagina: lp.conteudo?.menu_cta_texto,
       children: /* @__PURE__ */ jsx8(template.Render, { conteudo: lp.conteudo || {}, onLead: handleLead })
     }
   ) });

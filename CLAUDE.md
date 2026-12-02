@@ -21,7 +21,7 @@ package.json                     # npm: otica-compartilhado (raiz do repo)
 
 ## Features
 
-### Landing pages (`landing_pages` / `otica-compartilhado/landing-pages`) — v0.24.0, out/2026
+### Landing pages (`landing_pages` / `otica-compartilhado/landing-pages`) — v0.25.0, dez/2026
 Origem: 4 Olhos (ago/2026). Páginas de captura por template pronto com edição guiada (4 templates:
 `simples`, `promocao`, `agendar_consulta`, `greats`), página pública `/lp/:slug`, contagem de
 visualizações e captura de lead (nome + telefone + fbclid). Quinto template, `leader` (v0.10.0), em
@@ -115,6 +115,15 @@ para todas as opções.
 8. Repo **público**: nunca commitar segredo, credencial, URL interna, dado de cliente ou telefone real.
 
 ## Changelog
+
+### v0.25.0 (02/12/2026)
+- **Página em outro idioma (Leader)**: campo novo `idioma` (`pt` padrão, `en`, `es`) traduz os textos fixos do modelo
+  (total e links das avaliações do Google, setas/bolinhas do carrossel, estrelas, título do mapa) e o `lang` da página.
+  Os textos dos campos continuam sendo escritos pela pessoa no idioma escolhido.
+- **Texto do botão do menu por página** (`conteudo.menu_cta_texto`, prop `ctaTextoPagina` da `Moldura`): em branco,
+  vale o das Configurações. Hoje só o Leader tem o campo no editor.
+- **Sem mudança para nenhuma página existente** (nem Ariel nem 4 Olhos): sem `idioma`, a página renderiza igual à v0.24.0
+  (HTML idêntico conferido na página de Campinas do Ariel); sem `menu_cta_texto`, o botão segue a config.
 
 ### v0.24.0 (28/10/2026)
 - **Botão de WhatsApp com a mensagem de cada página** (Configurações → Botão de WhatsApp → "Usar a mensagem de cada

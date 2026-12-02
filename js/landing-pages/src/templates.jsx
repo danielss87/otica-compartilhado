@@ -7,7 +7,7 @@ import { Image as ImageIcon, MessageCircle, Gem, Footprints, RotateCcw, Star, Qu
 import { getConfig } from './config'
 import {
   LeaderRender, LeaderCardPreview, LEADER_COR_ESCURA, LEADER_COR_DESTAQUE, LEADER_SERVICOS_PADRAO, LEADER_SERVICOS_ICONES,
-  LEADER_PASSOS_PADRAO, LEADER_PASSOS_ICONES, LEADER_FAQ_PADRAO, LEADER_RODAPE_ITENS_PADRAO, LEADER_TEXTOS,
+  LEADER_PASSOS_PADRAO, LEADER_PASSOS_ICONES, LEADER_FAQ_PADRAO, LEADER_RODAPE_ITENS_PADRAO, LEADER_TEXTOS, LEADER_IDIOMAS,
 } from './templateLeader'
 
 // Textos de exemplo que a página mostra enquanto a lista está vazia. Os campos do
@@ -236,6 +236,9 @@ export const LANDING_PAGE_TEMPLATES = {
       { chave: 'whatsapp_numero', label: 'WhatsApp dos botões (com DDD)', tipo: 'texto_curto', placeholder: 'Ex: 11 99999-9999 — em branco, os botões levam ao formulário' },
       { chave: 'whatsapp_mensagem', label: 'Mensagem pré-preenchida do WhatsApp', tipo: 'texto_curto', padrao: LEADER_TEXTOS.whatsapp_mensagem, placeholder: 'Ex: Olá! Vim pela página e gostaria de mais informações.' },
       { chave: 'botao_texto', label: 'Texto dos botões', tipo: 'texto_curto', padrao: LEADER_TEXTOS.botao_texto, padrao: LEADER_TEXTOS.botao_texto },
+      { chave: 'idioma', label: 'Idioma da página', tipo: 'opcoes', padrao: 'pt', opcoes: LEADER_IDIOMAS,
+        ajuda: 'Traduz só os textos fixos do modelo (avaliações do Google, setas, mapa). Os textos dos campos você escreve no idioma escolhido.' },
+      { chave: 'menu_cta_texto', label: 'Botão do menu do topo: texto só nesta página', tipo: 'texto_curto', placeholder: 'Em branco = o texto das Configurações (ex: Contact us)' },
 
       { chave: 'hero_imagem', label: 'Topo: foto da loja (fica à direita, fundindo com a cor escura)', tipo: 'imagem' },
       { chave: 'hero_logo', label: 'Topo: logo dentro do banner, acima da frase pequena (opcional, PNG com fundo transparente)', tipo: 'imagem' },

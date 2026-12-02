@@ -167,6 +167,7 @@ export default function LandingPageEditor() {
                   secaoContato={secaoContatoDaPagina(lp.template, conteudo)}
                   coresPagina={coresDaPagina(lp.template, conteudo)}
                   mensagemPagina={conteudo?.whatsapp_mensagem}
+                  ctaTextoPagina={conteudo?.menu_cta_texto}
                   porContainer={Boolean(template.responsivoPorContainer)}
                 >
                   <template.Render conteudo={conteudo} />

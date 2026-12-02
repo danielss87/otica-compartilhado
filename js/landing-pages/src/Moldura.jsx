@@ -149,14 +149,16 @@ function corDoCta(menu, coresPagina) {
 
 // `whatsapp`: config do botão de WhatsApp. A página pública já recebe `menu.cta_url` pronto
 // (calculado no backend, `config.publica`); o editor recebe a config completa e monta aqui.
-function MenuTopo({ logo, menu, whatsapp, mensagemWhatsApp, coresPagina, onIrParaContato, refMenu, porContainer }) {
+function MenuTopo({ logo, menu, whatsapp, mensagemWhatsApp, coresPagina, onIrParaContato, refMenu, porContainer, ctaTextoPagina }) {
   const vaiProContato = menu.cta_destino === 'contato'
   const ctaUrl = vaiProContato
     ? '#contato'
     : menu.cta_destino === 'whatsapp' && whatsapp?.numero
       ? linkWhatsApp(whatsapp.numero, mensagemWhatsApp)
       : menu.cta_url
-  const cta = menu.cta_texto && ctaUrl
+  // v0.25.0: a página pode trocar só o texto do botão (ex: página em outro idioma); vazio = o das Configurações.
+  const ctaTexto = (typeof ctaTextoPagina === 'string' && ctaTextoPagina.trim()) || menu.cta_texto
+  const cta = ctaTexto && ctaUrl
   const ehWhatsapp = menu.cta_destino === 'whatsapp'
   return (
     <div
@@ -180,7 +182,7 @@ function MenuTopo({ logo, menu, whatsapp, mensagemWhatsApp, coresPagina, onIrPar
           >
             {menu.cta_tilt && <style>{ESTILO_TILT}</style>}
             {ehWhatsapp && <IconeWhatsApp className="w-5 h-5" />}
-            {menu.cta_texto}
+            {ctaTexto}
           </a>
         )}
       </header>
@@ -196,7 +198,8 @@ function MenuTopo({ logo, menu, whatsapp, mensagemWhatsApp, coresPagina, onIrPar
 // modelo); com `whatsapp.mensagem_da_pagina` ligado, o botão flutuante e o do menu usam ela no lugar da padrão.
 // `porContainer`: só na pré-visualização de template com `responsivoPorContainer` — o menu segue a
 // largura simulada (celular/tablet/desktop) em vez da largura da janela.
-export default function MolduraLandingPage({ configuracoes, preview = false, secaoContato = null, coresPagina = null, mensagemPagina = '', porContainer = false, children }) {
+// `ctaTextoPagina`: texto do botão do menu só nesta página (`conteudo.menu_cta_texto`, v0.25.0); vazio = o das Configurações.
+export default function MolduraLandingPage({ configuracoes, preview = false, secaoContato = null, coresPagina = null, mensagemPagina = '', porContainer = false, ctaTextoPagina = '', children }) {
   useFonteDaMarca(configuracoes?.marca?.fonte)
   const raiz = useRef(null)
   const refMenu = useRef(null)
@@ -218,6 +221,7 @@ export default function MolduraLandingPage({ configuracoes, preview = false, sec
           coresPagina={coresPagina}
           refMenu={refMenu}
           porContainer={porContainer}
+          ctaTextoPagina={ctaTextoPagina}
           // Menu fixo cobre o topo da tela: desconta a altura dele pra seção não ficar escondida.
           onIrParaContato={() => rolarSuaveAte(
             raiz.current?.querySelector(`[data-secao="${secaoContato}"]`) || raiz.current?.querySelector('form'),

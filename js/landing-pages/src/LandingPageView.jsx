@@ -120,6 +120,7 @@ export default function LandingPageView({ inicial = false }) {
         secaoContato={secaoContatoDaPagina(lp.template, lp.conteudo)}
         coresPagina={coresDaPagina(lp.template, lp.conteudo)}
         mensagemPagina={lp.conteudo?.whatsapp_mensagem}
+        ctaTextoPagina={lp.conteudo?.menu_cta_texto}
       >
         <template.Render conteudo={lp.conteudo || {}} onLead={handleLead} />
       </MolduraLandingPage>

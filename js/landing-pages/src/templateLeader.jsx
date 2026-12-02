@@ -20,6 +20,28 @@ import {
 import { IconeWhatsApp, linkWhatsApp, rolarSuaveAte } from './Moldura'
 import { useAvaliacoesGoogle, formatarNota, LogoGoogle, FotoAutor } from './avaliacoesGoogle'
 
+// Textos fixos do modelo (não são campos da página), por idioma (v0.25.0). O idioma vem do campo
+// `idioma` da página; sem ele (todas as páginas anteriores) vale 'pt', exatamente como antes.
+export const LEADER_IDIOMAS = [['pt', 'Português'], ['en', 'Inglês'], ['es', 'Espanhol']]
+const LEADER_TEXTOS_FIXOS = {
+  pt: {
+    lang: 'pt-BR', estrelas: n => `${n} de 5 estrelas`, anteriores: 'Avaliações anteriores', mais: 'Mais avaliações',
+    grupo: i => `Ir para o grupo ${i}`, total: 'avaliações no Google', ler: 'Ler no Google',
+    todas: 'Ver todas as avaliações no Google', mapa: 'Mapa', cliente: 'Cliente',
+  },
+  en: {
+    lang: 'en', estrelas: n => `${n} out of 5 stars`, anteriores: 'Previous reviews', mais: 'More reviews',
+    grupo: i => `Go to group ${i}`, total: 'reviews on Google', ler: 'Read on Google',
+    todas: 'See all reviews on Google', mapa: 'Map', cliente: 'Customer',
+  },
+  es: {
+    lang: 'es', estrelas: n => `${n} de 5 estrellas`, anteriores: 'Reseñas anteriores', mais: 'Más reseñas',
+    grupo: i => `Ir al grupo ${i}`, total: 'reseñas en Google', ler: 'Leer en Google',
+    todas: 'Ver todas las reseñas en Google', mapa: 'Mapa', cliente: 'Cliente',
+  },
+}
+export const textosFixosLeader = idioma => LEADER_TEXTOS_FIXOS[idioma] || LEADER_TEXTOS_FIXOS.pt
+
 export const LEADER_COR_ESCURA = '#020B26'
 export const LEADER_COR_DESTAQUE = '#00B6D5'
 const LEADER_DEGRADE_PADRAO = 50
@@ -458,9 +480,9 @@ function IconeItem({ item, Padrao, size }) {
   return Padrao ? <Padrao size={size} strokeWidth={1.75} /> : null
 }
 
-function Estrelas({ nota = 5, size = 18 }) {
+function Estrelas({ nota = 5, size = 18, fixos = textosFixosLeader('pt') }) {
   return (
-    <div className="olp-ld-estrelas" aria-label={`${nota} de 5 estrelas`}>
+    <div className="olp-ld-estrelas" aria-label={fixos.estrelas(nota)}>
       {Array.from({ length: 5 }).map((_, j) => <Star key={j} size={size} fill={j < Math.round(nota) ? 'currentColor' : 'none'} />)}
     </div>
   )
@@ -468,7 +490,7 @@ function Estrelas({ nota = 5, size = 18 }) {
 
 // Carrossel horizontal: quantos cartões cabem por vez vem do CSS (container query); daqui só se
 // calcula a "página" atual pela rolagem, para as bolinhas e as setas.
-function Carrossel({ children }) {
+function Carrossel({ children, fixos = textosFixosLeader('pt') }) {
   const trilho = useRef(null)
   const [estado, setEstado] = useState({ pagina: 0, paginas: 1 })
 
@@ -514,13 +536,13 @@ function Carrossel({ children }) {
       <div ref={trilho} className="olp-ld-trilho" onScroll={medir}>{children}</div>
       {paginas > 1 && (
         <div className="olp-ld-carrossel-nav">
-          <button type="button" className="olp-ld-seta" onClick={() => irPara(pagina - 1)} disabled={pagina === 0} aria-label="Avaliações anteriores"><ChevronLeft size={22} /></button>
+          <button type="button" className="olp-ld-seta" onClick={() => irPara(pagina - 1)} disabled={pagina === 0} aria-label={fixos.anteriores}><ChevronLeft size={22} /></button>
           <div className="olp-ld-pontos">
             {Array.from({ length: paginas }).map((_, i) => (
-              <button key={i} type="button" onClick={() => irPara(i)} aria-label={`Ir para o grupo ${i + 1}`} aria-current={i === pagina} />
+              <button key={i} type="button" onClick={() => irPara(i)} aria-label={fixos.grupo(i + 1)} aria-current={i === pagina} />
             ))}
           </div>
-          <button type="button" className="olp-ld-seta" onClick={() => irPara(pagina + 1)} disabled={pagina === paginas - 1} aria-label="Mais avaliações"><ChevronRight size={22} /></button>
+          <button type="button" className="olp-ld-seta" onClick={() => irPara(pagina + 1)} disabled={pagina === paginas - 1} aria-label={fixos.mais}><ChevronRight size={22} /></button>
         </div>
       )}
     </div>
@@ -530,7 +552,7 @@ function Carrossel({ children }) {
 // Prova social com as avaliações do Google: nota média e total (link para a ficha da loja) e
 // os cartões no mesmo visual dos depoimentos.
 // Em carrossel (v0.17.0): só uma "página" de cartões ocupa a altura, o resto se vê deslizando.
-function AvaliacoesGoogleLeader({ google }) {
+function AvaliacoesGoogleLeader({ google, fixos = textosFixosLeader('pt') }) {
   const itens = google.avaliacoes
   const Resumo = google.url ? 'a' : 'div'
   return (
@@ -539,11 +561,11 @@ function AvaliacoesGoogleLeader({ google }) {
         <Resumo {...(google.url ? { href: google.url, target: '_blank', rel: 'noopener noreferrer' } : {})} className="olp-ld-google-resumo">
           <LogoGoogle size={24} />
           <strong>{formatarNota(google.nota)}</strong>
-          <Estrelas nota={google.nota} />
-          {google.total > 0 && <span>{google.total.toLocaleString('pt-BR')} avaliações no Google</span>}
+          <Estrelas nota={google.nota} fixos={fixos} />
+          {google.total > 0 && <span>{google.total.toLocaleString(fixos.lang)} {fixos.total}</span>}
         </Resumo>
       )}
-      <Carrossel>
+      <Carrossel fixos={fixos}>
         {itens.map((a, i) => (
           <div key={i} className="olp-ld-depo">
             <div className="olp-ld-depo-autor">
@@ -554,15 +576,15 @@ function AvaliacoesGoogleLeader({ google }) {
               </div>
               <LogoGoogle size={20} />
             </div>
-            <Estrelas nota={a.nota} />
+            <Estrelas nota={a.nota} fixos={fixos} />
             <p className="olp-ld-depo-texto">{a.texto}</p>
-            {a.url && <a href={a.url} target="_blank" rel="noopener noreferrer" className="olp-ld-depo-link">Ler no Google</a>}
+            {a.url && <a href={a.url} target="_blank" rel="noopener noreferrer" className="olp-ld-depo-link">{fixos.ler}</a>}
           </div>
         ))}
       </Carrossel>
       {google.url && (
         <div className="olp-ld-google-todas">
-          <a href={google.url} target="_blank" rel="noopener noreferrer" className="olp-ld-link">Ver todas as avaliações no Google</a>
+          <a href={google.url} target="_blank" rel="noopener noreferrer" className="olp-ld-link">{fixos.todas}</a>
         </div>
       )}
     </>
@@ -570,13 +592,13 @@ function AvaliacoesGoogleLeader({ google }) {
 }
 
 // Depoimentos escritos no editor, no formato das avaliações do Google (modo "copiadas").
-function avaliacoesCopiadas(c, depoimentos) {
+function avaliacoesCopiadas(c, depoimentos, fixos = textosFixosLeader('pt')) {
   const numero = v => Number(String(v ?? '').replace(/[^\d,.]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.')) || 0
   return {
     nota: numero(c.google_nota),
     total: Math.round(numero(c.google_total)),
     url: (c.google_url || '').trim() || null,
-    avaliacoes: depoimentos.map(d => ({ autor: d.nome || 'Cliente', foto_url: d.foto_url, nota: Number(d.nota) || 5, texto: d.texto, quando: '', url: null })),
+    avaliacoes: depoimentos.map(d => ({ autor: d.nome || fixos.cliente, foto_url: d.foto_url, nota: Number(d.nota) || 5, texto: d.texto, quando: '', url: null })),
   }
 }
 
@@ -588,6 +610,7 @@ const temTexto = v => typeof v === 'string' ? v.trim() !== '' : Boolean(v)
 export function LeaderRender({ conteudo, conteudoOriginal, onLead, FormularioLead }) {
   useFontesLeader()
   const c = conteudo || {}
+  const fixos = textosFixosLeader(c.idioma)
   const escura = hexParaRgb(c.cor_escura) ? c.cor_escura : LEADER_COR_ESCURA
   const destaque = hexParaRgb(c.cor_destaque) ? c.cor_destaque : LEADER_COR_DESTAQUE
   const degrade = Number.isFinite(Number(c.degrade_largura)) && c.degrade_largura !== '' && c.degrade_largura != null
@@ -607,7 +630,7 @@ export function LeaderRender({ conteudo, conteudoOriginal, onLead, FormularioLea
   // Avaliações do Google no lugar dos depoimentos escritos (sem avaliações, ficam os escritos).
   const googleAoVivo = useAvaliacoesGoogle(c.prova_google === 'sim')
   const copiadas = (c.prova_google === 'copiadas' || c.prova_google === 'sim') && todosDepoimentos.length > 0
-    ? avaliacoesCopiadas(c, todosDepoimentos) : null
+    ? avaliacoesCopiadas(c, todosDepoimentos, fixos) : null
 
   // Texto em cima do fundo claro: a cor de destaque pura (ciano) pode ficar fraca demais;
   // escurece um pouco só pra texto, mantendo o tom.
@@ -644,7 +667,7 @@ export function LeaderRender({ conteudo, conteudoOriginal, onLead, FormularioLea
   const acaoPrincipal = <BotaoAcao texto={textoBotao} wpp={wpp} irParaContato={irParaContato} />
 
   return (
-    <div lang="pt-BR" className="olp-ld" style={estiloRaiz}>
+    <div lang={fixos.lang} className="olp-ld" style={estiloRaiz}>
       <style>{CSS}</style>
 
       {/* Topo: cor escura → foto da loja */}
@@ -766,8 +789,8 @@ export function LeaderRender({ conteudo, conteudoOriginal, onLead, FormularioLea
           <p className="olp-ld-corpo" style={{ marginTop: 20, maxWidth: 680, marginLeft: 'auto', marginRight: 'auto' }}>
             {c.prova_texto}
           </p>
-          {googleAoVivo ? <AvaliacoesGoogleLeader google={googleAoVivo} />
-            : copiadas ? <AvaliacoesGoogleLeader google={copiadas} />
+          {googleAoVivo ? <AvaliacoesGoogleLeader google={googleAoVivo} fixos={fixos} />
+            : copiadas ? <AvaliacoesGoogleLeader google={copiadas} fixos={fixos} />
             : depoimentos.length > 0 && (
             <div className="olp-ld-depos" data-n={depoimentos.length}>
               {depoimentos.map((d, i) => (
@@ -838,7 +861,7 @@ export function LeaderRender({ conteudo, conteudoOriginal, onLead, FormularioLea
           {urlMapa ? (
             <iframe
               src={urlMapa}
-              title={`Mapa: ${local.nome || local.endereco}`}
+              title={`${fixos.mapa}: ${local.nome || local.endereco}`}
               className="olp-ld-mapa"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
